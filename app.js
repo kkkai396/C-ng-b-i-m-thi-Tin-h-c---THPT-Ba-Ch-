@@ -8,16 +8,25 @@
  * ============================================================================
  */
 
-const STORAGE_KEY = 'THPT_BACHE_TINHOC_PORTAL_V4';
-const LEGACY_KEYS = ['THPT_BACHE_TINHOC_PORTAL_V3', 'THPT_BACHE_TINHOC_PORTAL_V2', 'THPT_BACHE_TINHOC_PORTAL_V1'];
+const STORAGE_KEY = 'THPT_BACHE_TINHOC_PORTAL_V5';
+const LOCAL_UNSYNCED_KEY = 'THPT_BACHE_HAS_LOCAL_EDITS';
+const GSHEET_URL_STORAGE_KEY = 'THPT_BACHE_GSHEET_API_URL';
+const LEGACY_KEYS = ['THPT_BACHE_TINHOC_PORTAL_V4', 'THPT_BACHE_TINHOC_PORTAL_V3', 'THPT_BACHE_TINHOC_PORTAL_V2', 'THPT_BACHE_TINHOC_PORTAL_V1'];
 const VALID_SEMESTERS = ['Giữa kỳ I', 'Cuối kỳ I', 'Giữa kỳ II', 'Cuối kỳ II'];
+
+/**
+ * ĐƯỜNG LINK GOOGLE APPS SCRIPT WEB APP ĐỂ ĐỒNG BỘ TỰ ĐỘNG GIỮA MÁY TÍNH VÀ ĐIỆN THOẠI
+ * Sau khi triển khai GoogleAppsScript_Code.gs, dán link ".../exec" vào giữa dấu nháy bên dưới
+ * rồi tải file app.js lên GitHub 1 lần duy nhất.
+ */
+const GOOGLE_SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbzRO2tpa_BrD1HHQDPnesuKCPWJx0UgV5nHOE-iXuNCqtuBdQuyKmV_y7dfl_72ypw/exec';
 
 /**
  * 1. DỮ LIỆU MẶC ĐỊNH THEO ĐÚNG FILE ĐIỂM RIÊNG CỦA TỪNG LỚP (10A1, 10A3, 10A4, 10A6, 11A1, 11A3, 12A1)
  * Tuyệt đối không dùng chung 1 danh sách học sinh cho tất cả các lớp.
  */
 const DEFAULT_PORTAL_DATA = {
-    "dataVersion":  1794502000000,
+    "dataVersion":  1798294765678,
     "schoolName":  "Trường THPT Ba Chẽ",
     "schoolYear":  "2026 - 2027",
     "adminPassword":  "admin123",
@@ -40,14 +49,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  2,
@@ -57,14 +66,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9.2,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  3,
@@ -74,14 +83,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  4,
@@ -91,14 +100,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "gk":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
+                                             "gk":  "",
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  5,
@@ -108,14 +117,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "gk":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
+                                             "gk":  "",
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  6,
@@ -125,14 +134,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9.2,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  7,
@@ -142,14 +151,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  8,
@@ -159,14 +168,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  9,
@@ -176,14 +185,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  10,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  10,
@@ -193,14 +202,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9.7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  11,
@@ -210,14 +219,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  12,
@@ -227,14 +236,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  13,
@@ -244,14 +253,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  14,
@@ -261,14 +270,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8.7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  15,
@@ -278,14 +287,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  16,
@@ -295,14 +304,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  17,
@@ -312,14 +321,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  10,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  18,
@@ -329,14 +338,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  19,
@@ -346,14 +355,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  20,
@@ -363,14 +372,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8.7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  21,
@@ -380,14 +389,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  22,
@@ -397,14 +406,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  23,
@@ -414,14 +423,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8.2,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  24,
@@ -431,14 +440,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  25,
@@ -448,14 +457,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  26,
@@ -465,14 +474,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  27,
@@ -482,14 +491,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  28,
@@ -499,14 +508,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  29,
@@ -516,14 +525,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  30,
@@ -533,14 +542,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  31,
@@ -550,14 +559,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  32,
@@ -567,14 +576,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  33,
@@ -584,14 +593,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "gk":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
+                                             "gk":  "",
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  34,
@@ -601,14 +610,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  35,
@@ -618,14 +627,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  36,
@@ -635,14 +644,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  37,
@@ -652,14 +661,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  38,
@@ -669,14 +678,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  39,
@@ -686,14 +695,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8.7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  40,
@@ -703,14 +712,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8.2,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  41,
@@ -720,14 +729,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  42,
@@ -737,14 +746,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  43,
@@ -754,14 +763,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          }
                                      ]
                     },
@@ -772,8 +781,8 @@ const DEFAULT_PORTAL_DATA = {
                         "pin":  "3000",
                         "published":  true,
                         "teacher":  "Vi Anh Quân",
-                        "semester":  "Giữa kỳ I",
-                        "updatedAt":  "12/11/2026",
+                        "semester":  "Cuối kỳ I",
+                        "updatedAt":  "26/12/2026",
                         "students":  [
                                          {
                                              "stt":  1,
@@ -783,14 +792,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  9,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  9,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  2,
@@ -800,14 +809,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  9,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  8.5,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  3,
@@ -817,14 +826,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  9,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  7,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  4,
@@ -834,14 +843,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  8,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  9.8,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  5,
@@ -851,14 +860,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8.5,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  9,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  9.3,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  6,
@@ -868,14 +877,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  8.5,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  8,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  7,
@@ -885,14 +894,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  9,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  8,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  8,
@@ -902,14 +911,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  8,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  7.8,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  9,
@@ -919,14 +928,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  8,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  8.5,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  10,
@@ -936,14 +945,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  8.5,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  8.8,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  11,
@@ -953,14 +962,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  8,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  8.8,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  12,
@@ -970,14 +979,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  8,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  9.3,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  13,
@@ -987,14 +996,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  7.5,
                                              "tx2":  7.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  8,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  7.5,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  14,
@@ -1004,14 +1013,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  8,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  9,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  15,
@@ -1021,14 +1030,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  8,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  9.5,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  16,
@@ -1038,14 +1047,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  9,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  8,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  17,
@@ -1055,14 +1064,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  8,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  8,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  18,
@@ -1072,14 +1081,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  8,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  9.3,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  19,
@@ -1089,14 +1098,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  8,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  7.5,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  20,
@@ -1106,14 +1115,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  8,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  8.5,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  21,
@@ -1123,14 +1132,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  8,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  8.5,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  22,
@@ -1140,14 +1149,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  8,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  9.5,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  23,
@@ -1157,14 +1166,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  8,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  9,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  24,
@@ -1174,14 +1183,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  8,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  9,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  25,
@@ -1191,14 +1200,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  8,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  7.5,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  26,
@@ -1208,14 +1217,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  8,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  7.8,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  27,
@@ -1225,14 +1234,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  8,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  7.3,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  28,
@@ -1242,14 +1251,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  8,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  9.5,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  29,
@@ -1259,14 +1268,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  8,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  7.3,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  30,
@@ -1276,14 +1285,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  8.5,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  8.8,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  31,
@@ -1293,14 +1302,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  9,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  9,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  32,
@@ -1310,14 +1319,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  8,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  7.8,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  33,
@@ -1327,14 +1336,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  8,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  7.8,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  34,
@@ -1344,14 +1353,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  8,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  7.3,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  35,
@@ -1361,14 +1370,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  8,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  8.3,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  36,
@@ -1378,14 +1387,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  8,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  7.8,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  37,
@@ -1395,14 +1404,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  8,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  9.8,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  38,
@@ -1412,14 +1421,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  9,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  8.5,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  39,
@@ -1429,14 +1438,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  8,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  8.5,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  40,
@@ -1446,14 +1455,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  8,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  8,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  41,
@@ -1463,14 +1472,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  8,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  9.3,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  42,
@@ -1480,14 +1489,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  8,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  43,
@@ -1497,14 +1506,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  8,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  9.8,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  44,
@@ -1514,14 +1523,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  9,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  9.8,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  45,
@@ -1531,14 +1540,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  8,
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  7,
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          }
                                      ]
                     },
@@ -1560,14 +1569,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  2,
@@ -1577,14 +1586,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  3,
@@ -1594,14 +1603,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  4,
@@ -1611,14 +1620,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  5,
@@ -1626,16 +1635,16 @@ const DEFAULT_PORTAL_DATA = {
                                              "name":  "Trần Thiên Di",
                                              "dob":  "22/09/2011",
                                              "gender":  "Nữ",
-                                             "tx1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "gk":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx1":  "",
+                                             "tx2":  "",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
+                                             "gk":  "",
+                                             "ck":  "",
                                              "dtb1":  "M",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  6,
@@ -1645,14 +1654,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  7,
@@ -1662,14 +1671,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  8,
@@ -1679,14 +1688,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  9,
@@ -1696,14 +1705,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  10,
@@ -1713,14 +1722,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  11,
@@ -1730,14 +1739,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  12,
@@ -1747,14 +1756,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  13,
@@ -1764,14 +1773,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  14,
@@ -1781,14 +1790,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  6.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  15,
@@ -1798,14 +1807,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  16,
@@ -1815,14 +1824,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  17,
@@ -1832,14 +1841,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  18,
@@ -1849,14 +1858,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  19,
@@ -1866,14 +1875,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  20,
@@ -1883,14 +1892,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  6.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  21,
@@ -1900,14 +1909,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  6.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  22,
@@ -1917,14 +1926,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  23,
@@ -1934,14 +1943,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  24,
@@ -1951,14 +1960,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  25,
@@ -1968,14 +1977,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  26,
@@ -1985,14 +1994,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  27,
@@ -2002,14 +2011,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  28,
@@ -2019,14 +2028,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  29,
@@ -2036,14 +2045,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  30,
@@ -2053,14 +2062,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  31,
@@ -2070,14 +2079,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "gk":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
+                                             "gk":  "",
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  32,
@@ -2087,14 +2096,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  33,
@@ -2104,14 +2113,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  34,
@@ -2121,14 +2130,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  35,
@@ -2138,14 +2147,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  36,
@@ -2155,14 +2164,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  37,
@@ -2172,14 +2181,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  38,
@@ -2189,14 +2198,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  39,
@@ -2206,14 +2215,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  40,
@@ -2223,14 +2232,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  41,
@@ -2240,14 +2249,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  42,
@@ -2257,14 +2266,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  43,
@@ -2274,14 +2283,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  6.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  44,
@@ -2291,14 +2300,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  6.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  45,
@@ -2308,14 +2317,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          }
                                      ]
                     },
@@ -2337,14 +2346,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  2,
@@ -2354,14 +2363,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  3,
@@ -2371,14 +2380,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  4,
@@ -2388,14 +2397,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  5,
@@ -2405,14 +2414,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  6,
@@ -2422,14 +2431,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  7,
@@ -2439,14 +2448,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  8,
@@ -2456,14 +2465,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  9,
@@ -2473,14 +2482,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  10,
@@ -2490,14 +2499,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  11,
@@ -2507,14 +2516,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  12,
@@ -2524,14 +2533,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  13,
@@ -2541,14 +2550,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  14,
@@ -2558,14 +2567,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  15,
@@ -2575,14 +2584,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  16,
@@ -2592,14 +2601,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  17,
@@ -2609,14 +2618,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "gk":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
+                                             "gk":  "",
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  18,
@@ -2626,14 +2635,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  19,
@@ -2643,14 +2652,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  20,
@@ -2660,14 +2669,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  21,
@@ -2677,14 +2686,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  22,
@@ -2694,14 +2703,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  23,
@@ -2711,14 +2720,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  24,
@@ -2728,14 +2737,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  25,
@@ -2745,14 +2754,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  26,
@@ -2762,14 +2771,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  27,
@@ -2779,14 +2788,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "gk":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
+                                             "gk":  "",
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  28,
@@ -2796,14 +2805,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  29,
@@ -2813,14 +2822,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  30,
@@ -2830,14 +2839,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  31,
@@ -2847,14 +2856,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  32,
@@ -2864,14 +2873,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  33,
@@ -2881,14 +2890,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  34,
@@ -2898,14 +2907,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  35,
@@ -2915,14 +2924,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "gk":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
+                                             "gk":  "",
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  36,
@@ -2932,14 +2941,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  37,
@@ -2949,14 +2958,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  38,
@@ -2966,14 +2975,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  39,
@@ -2983,14 +2992,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  40,
@@ -3000,14 +3009,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  41,
@@ -3017,14 +3026,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  42,
@@ -3034,14 +3043,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  43,
@@ -3051,14 +3060,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  44,
@@ -3068,14 +3077,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          }
                                      ]
                     },
@@ -3097,14 +3106,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  2,
@@ -3114,14 +3123,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  3,
@@ -3131,14 +3140,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  4,
@@ -3148,14 +3157,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9.3,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  5,
@@ -3165,14 +3174,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  6,
@@ -3182,14 +3191,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  7,
@@ -3199,14 +3208,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  8,
@@ -3216,14 +3225,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  9,
@@ -3233,14 +3242,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  10,
@@ -3250,14 +3259,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  11,
@@ -3267,14 +3276,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  10,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  12,
@@ -3284,14 +3293,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8.5,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  13,
@@ -3301,14 +3310,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  14,
@@ -3318,14 +3327,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  15,
@@ -3335,14 +3344,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8.5,
                                              "tx2":  8.7,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  16,
@@ -3352,14 +3361,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8.3,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  17,
@@ -3369,14 +3378,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  10,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  18,
@@ -3386,14 +3395,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  19,
@@ -3403,14 +3412,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  10,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  20,
@@ -3420,14 +3429,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  21,
@@ -3437,14 +3446,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  22,
@@ -3454,14 +3463,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9.8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  23,
@@ -3471,14 +3480,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  24,
@@ -3488,14 +3497,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  25,
@@ -3505,14 +3514,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  26,
@@ -3522,14 +3531,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  10,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  27,
@@ -3539,14 +3548,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  10,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  28,
@@ -3556,14 +3565,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  29,
@@ -3573,14 +3582,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  10,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  30,
@@ -3590,14 +3599,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  10,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  31,
@@ -3607,14 +3616,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  32,
@@ -3624,14 +3633,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  10,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  33,
@@ -3641,14 +3650,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9.3,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  34,
@@ -3658,14 +3667,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  10,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  35,
@@ -3675,14 +3684,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9.3,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  36,
@@ -3692,14 +3701,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8.3,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  37,
@@ -3709,14 +3718,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  10,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  38,
@@ -3726,14 +3735,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  10,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  39,
@@ -3743,14 +3752,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  40,
@@ -3760,14 +3769,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9.3,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  41,
@@ -3777,14 +3786,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9.8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  42,
@@ -3794,14 +3803,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9.8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  43,
@@ -3811,14 +3820,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "gk":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
+                                             "gk":  "",
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  44,
@@ -3828,14 +3837,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  45,
@@ -3845,14 +3854,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          }
                                      ]
                     },
@@ -3874,14 +3883,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  2,
@@ -3891,14 +3900,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  3,
@@ -3908,14 +3917,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  4,
@@ -3925,14 +3934,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  5,
@@ -3942,14 +3951,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  6,
@@ -3959,14 +3968,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  7,
@@ -3976,14 +3985,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  8,
@@ -3993,14 +4002,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  9,
@@ -4010,14 +4019,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  10,
@@ -4027,14 +4036,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  11,
@@ -4044,14 +4053,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "gk":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
+                                             "gk":  "",
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  12,
@@ -4061,14 +4070,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  13,
@@ -4078,14 +4087,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  14,
@@ -4095,14 +4104,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8.3,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  15,
@@ -4112,14 +4121,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8.2,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  16,
@@ -4129,14 +4138,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  17,
@@ -4146,14 +4155,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  18,
@@ -4163,14 +4172,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  19,
@@ -4180,14 +4189,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  20,
@@ -4197,14 +4206,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  21,
@@ -4214,14 +4223,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  22,
@@ -4231,14 +4240,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  23,
@@ -4248,14 +4257,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  24,
@@ -4265,14 +4274,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  25,
@@ -4282,14 +4291,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  26,
@@ -4299,14 +4308,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  27,
@@ -4316,14 +4325,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8.7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  28,
@@ -4333,14 +4342,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  29,
@@ -4350,14 +4359,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  30,
@@ -4367,14 +4376,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  31,
@@ -4384,14 +4393,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  32,
@@ -4401,14 +4410,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8.2,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  33,
@@ -4418,14 +4427,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  34,
@@ -4435,14 +4444,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  35,
@@ -4452,14 +4461,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  36,
@@ -4469,14 +4478,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  37,
@@ -4486,14 +4495,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  7.5,
                                              "tx2":  7.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.2,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  38,
@@ -4503,14 +4512,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.2,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  39,
@@ -4520,14 +4529,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  7.5,
                                              "tx2":  7.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  40,
@@ -4537,14 +4546,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  7.5,
                                              "tx2":  7.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  41,
@@ -4554,14 +4563,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.3,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  42,
@@ -4571,14 +4580,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  43,
@@ -4588,14 +4597,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8.5,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  44,
@@ -4603,16 +4612,16 @@ const DEFAULT_PORTAL_DATA = {
                                              "name":  "TRIỆU GIA HUY",
                                              "dob":  "14/01/2010",
                                              "gender":  "Nam",
-                                             "tx1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx1":  "",
+                                             "tx2":  "",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          }
                                      ]
                     },
@@ -4620,11 +4629,11 @@ const DEFAULT_PORTAL_DATA = {
                         "id":  "12A1",
                         "name":  "12A1",
                         "grade":  "12",
-                        "pin":  "12A1",
+                        "pin":  "0000",
                         "published":  true,
                         "teacher":  "Vi Anh Quân",
                         "semester":  "Giữa kỳ I",
-                        "updatedAt":  "12/11/2026",
+                        "updatedAt":  "13/11/2026",
                         "students":  [
                                          {
                                              "stt":  1,
@@ -4634,14 +4643,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  10,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  2,
@@ -4651,14 +4660,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9.8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  3,
@@ -4668,14 +4677,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  4,
@@ -4685,14 +4694,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9.3,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  5,
@@ -4702,14 +4711,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  6,
@@ -4719,14 +4728,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "gk":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
+                                             "gk":  9,
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  7,
@@ -4736,14 +4745,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9.8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  8,
@@ -4753,14 +4762,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8.5,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9.3,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  9,
@@ -4770,14 +4779,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  10,
@@ -4787,14 +4796,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  11,
@@ -4804,14 +4813,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  10,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  12,
@@ -4821,14 +4830,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9.3,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  13,
@@ -4838,14 +4847,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  14,
@@ -4855,14 +4864,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8.8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  15,
@@ -4872,14 +4881,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9.3,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  16,
@@ -4889,14 +4898,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9.3,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  17,
@@ -4906,14 +4915,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  8,
                                              "tx2":  8,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  10,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  18,
@@ -4923,14 +4932,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  19,
@@ -4940,14 +4949,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  7.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  20,
@@ -4957,14 +4966,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  10,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  21,
@@ -4974,14 +4983,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  22,
@@ -4991,14 +5000,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  23,
@@ -5008,14 +5017,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  24,
@@ -5025,14 +5034,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9.3,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  25,
@@ -5042,14 +5051,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  26,
@@ -5059,14 +5068,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  27,
@@ -5076,14 +5085,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  28,
@@ -5093,14 +5102,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8.8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  29,
@@ -5110,14 +5119,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  30,
@@ -5127,14 +5136,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  31,
@@ -5144,14 +5153,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8.9,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  32,
@@ -5161,14 +5170,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9.5,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  33,
@@ -5178,14 +5187,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  34,
@@ -5195,14 +5204,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9.5,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  35,
@@ -5212,14 +5221,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  36,
@@ -5229,14 +5238,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  37,
@@ -5246,14 +5255,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  8,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  38,
@@ -5263,14 +5272,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  39,
@@ -5280,14 +5289,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  40,
@@ -5297,14 +5306,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  41,
@@ -5314,14 +5323,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9.3,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  42,
@@ -5331,14 +5340,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nữ",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8.9,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  43,
@@ -5348,14 +5357,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  9,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  9.8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          },
                                          {
                                              "stt":  44,
@@ -5365,14 +5374,14 @@ const DEFAULT_PORTAL_DATA = {
                                              "gender":  "Nam",
                                              "tx1":  9,
                                              "tx2":  8.5,
-                                             "tx3":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx4":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "tx5":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
+                                             "tx3":  "",
+                                             "tx4":  "",
+                                             "tx5":  "",
                                              "gk":  8,
-                                             "ck":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb1":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtb2":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH",
-                                             "dtbcn":  "SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ QUẢNG NINH"
+                                             "ck":  "",
+                                             "dtb1":  "",
+                                             "dtb2":  "",
+                                             "dtbcn":  ""
                                          }
                                      ]
                     }
@@ -5382,14 +5391,116 @@ const DEFAULT_PORTAL_DATA = {
 let portalData = null;
 let currentUnlockedClassId = null;
 let isAdminAuthenticated = false;
+let currentAdminPassword = '';
 let currentAdminEditingClassId = '10A1';
 let scoreboardDisplayMode = 'table'; // 'table' hoặc 'cards'
+let cloudSyncStatus = 'idle'; // 'idle' | 'unconfigured' | 'syncing' | 'connected' | 'empty' | 'error'
+let cloudSyncMessage = '';
+let pendingCellSyncTimer = null;
+
+/**
+ * Lấy đường link Google Apps Script đang dùng (ưu tiên link cấu hình cố định trong code để mọi điện thoại tự nhận)
+ */
+function getGoogleSheetApiUrl() {
+  const hardcoded = (GOOGLE_SHEET_API_URL || '').trim();
+  if (hardcoded) return hardcoded;
+  try {
+    return (localStorage.getItem(GSHEET_URL_STORAGE_KEY) || '').trim();
+  } catch (_) {
+    return '';
+  }
+}
+
+function updateCloudSyncBadge(status, text) {
+  cloudSyncStatus = status;
+  if (text) cloudSyncMessage = text;
+
+  const badge = document.getElementById('admin-cloud-badge');
+  const desc = document.getElementById('gsheet-status-desc');
+  if (badge) {
+    const configs = {
+      connected: {
+        cls: 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200',
+        dot: 'bg-emerald-500',
+        label: text || 'Đã kết nối Google Sheets'
+      },
+      syncing: {
+        cls: 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200',
+        dot: 'bg-blue-500 animate-pulse',
+        label: text || 'Đang đồng bộ Google Sheets...'
+      },
+      empty: {
+        cls: 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200',
+        dot: 'bg-amber-500',
+        label: text || 'Google Sheet trống — Hãy bấm Đồng bộ toàn bộ'
+      },
+      unconfigured: {
+        cls: 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200',
+        dot: 'bg-amber-500',
+        label: text || 'Chưa gắn link Google Sheets'
+      },
+      error: {
+        cls: 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 text-rose-800 border border-rose-200',
+        dot: 'bg-rose-500',
+        label: text || 'Lỗi kết nối Google Sheets'
+      }
+    };
+    const cfg = configs[status] || configs.unconfigured;
+    badge.className = cfg.cls;
+    badge.innerHTML = `<span class="w-2 h-2 rounded-full ${cfg.dot}"></span><span>${escapeHtml(cfg.label)}</span>`;
+  }
+
+  if (desc && text) {
+    if (status === 'unconfigured') {
+      desc.innerHTML =
+        'Chưa gắn đường link Web App Google Apps Script. Hãy dán link <code class="font-mono-tech bg-white px-1 rounded border">.../exec</code> vào ô bên dưới để thử nghiệm (và dán cố định vào <code class="font-mono-tech bg-white px-1 rounded border">app.js</code> trước khi tải lên GitHub để mọi điện thoại tự nhận).';
+    } else if (status === 'empty') {
+      desc.innerHTML =
+        'Đã kết nối Google Sheet thành công nhưng trang tính đang trống! Thầy hãy bấm nút <strong>"Đồng bộ toàn bộ lên Google Sheets"</strong> màu xanh ở góc trên để tự động tạo 7 trang tính lớp + trang tính CauHinh.';
+    } else if (status === 'connected') {
+      desc.innerHTML =
+        '<strong>Đã kết nối Google Sheets 2 chiều!</strong> Mọi thao tác Import Excel, sửa điểm, đổi PIN hay bật/tắt công bố trên máy tính sẽ tự động đẩy lên Google Sheets để học sinh mở điện thoại thấy ngay lập tức.';
+    }
+  }
+}
+
+async function fetchFromGoogleSheet(action = 'get') {
+  const apiUrl = getGoogleSheetApiUrl();
+  if (!apiUrl) return null;
+
+  const sep = apiUrl.includes('?') ? '&' : '?';
+  const url = `${apiUrl}${sep}action=${encodeURIComponent(action)}&t=${Date.now()}`;
+  const res = await fetch(url, { method: 'GET', cache: 'no-store', redirect: 'follow' });
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status}`);
+  }
+  return await res.json();
+}
+
+async function postToGoogleSheet(payload) {
+  const apiUrl = getGoogleSheetApiUrl();
+  if (!apiUrl) return null;
+
+  // Dùng text/plain để tránh lỗi CORS preflight (OPTIONS) trên Google Apps Script
+  const res = await fetch(apiUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({
+      ...payload,
+      adminPassword: currentAdminPassword || portalData?.adminPassword || 'admin123'
+    }),
+    redirect: 'follow'
+  });
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status}`);
+  }
+  return await res.json();
+}
 
 /**
  * 2. KHỞI TẠO DỮ LIỆU & ĐỒNG BỘ TỰ ĐỘNG GIỮA MÁY TÍNH VÀ ĐIỆN THOẠI
  */
 document.addEventListener('DOMContentLoaded', async () => {
-  // Trên màn hình điện thoại nhỏ (< 640px), mặc định gợi ý hoặc giữ chế độ hiển thị tối ưu
   await loadPortalData();
   initAuthScreen();
   refreshIcons();
@@ -5397,20 +5508,20 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 /**
  * Kiểm tra cấu trúc dữ liệu từng lớp (KHÔNG dùng chung 1 danh sách học sinh cho mọi lớp).
- * Nếu lớp nào bị thiếu dữ liệu trong bộ nhớ tạm thì lấy đúng danh sách riêng của lớp đó từ DEFAULT_PORTAL_DATA.
  */
-function ensureStandard15ColFormat(dataObj) {
+function ensureStandard15ColFormat(dataObj, isAuthoritative = false) {
   if (!dataObj || !Array.isArray(dataObj.classes)) {
     return JSON.parse(JSON.stringify(DEFAULT_PORTAL_DATA));
   }
 
-  // Đảm bảo có đầy đủ tất cả các lớp trong DEFAULT_PORTAL_DATA (VD: 10A1, 10A3, 10A4, 10A6, 11A1, 11A3, 12A1)
-  DEFAULT_PORTAL_DATA.classes.forEach((defaultCls) => {
-    const existing = dataObj.classes.find((c) => c.id === defaultCls.id);
-    if (!existing) {
-      dataObj.classes.push(JSON.parse(JSON.stringify(defaultCls)));
-    }
-  });
+  if (!isAuthoritative) {
+    DEFAULT_PORTAL_DATA.classes.forEach((defaultCls) => {
+      const existing = dataObj.classes.find((c) => c.id === defaultCls.id);
+      if (!existing) {
+        dataObj.classes.push(JSON.parse(JSON.stringify(defaultCls)));
+      }
+    });
+  }
 
   dataObj.classes.forEach((cls) => {
     if (!VALID_SEMESTERS.includes(cls.semester)) {
@@ -5419,13 +5530,9 @@ function ensureStandard15ColFormat(dataObj) {
     if (!cls.teacher || cls.teacher.includes('Tổ Toán')) {
       cls.teacher = 'Vi Anh Quân';
     }
-    const defaultCls = DEFAULT_PORTAL_DATA.classes.find((c) => c.id === cls.id);
-    if (
-      !Array.isArray(cls.students) ||
-      cls.students.length === 0 ||
-      cls.students[0].tx1 === undefined
-    ) {
-      cls.students = defaultCls ? JSON.parse(JSON.stringify(defaultCls.students)) : [];
+    if (!Array.isArray(cls.students)) {
+      const defaultCls = DEFAULT_PORTAL_DATA.classes.find((c) => c.id === cls.id);
+      cls.students = !isAuthoritative && defaultCls ? JSON.parse(JSON.stringify(defaultCls.students)) : [];
     }
   });
   return dataObj;
@@ -5433,29 +5540,62 @@ function ensureStandard15ColFormat(dataObj) {
 
 async function loadPortalData() {
   let localData = null;
+  let hasLocalUnsynced = false;
   try {
-    // Xóa các bộ nhớ đệm phiên bản cũ từng dùng chung 1 danh sách học sinh
     LEGACY_KEYS.forEach((k) => localStorage.removeItem(k));
 
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
-      localData = ensureStandard15ColFormat(JSON.parse(raw));
+      localData = ensureStandard15ColFormat(JSON.parse(raw), true);
     }
+    hasLocalUnsynced = localStorage.getItem(LOCAL_UNSYNCED_KEY) === '1';
   } catch (err) {
     console.warn('Không đọc được LocalStorage:', err);
   }
 
-  // Luôn thử tải file data.json mới nhất từ máy chủ / thư mục web (chống lưu cache cũ trên Điện thoại)
+  // ƯU TIÊN SỐ 1: Tải trực tiếp dữ liệu mới nhất từ Google Sheets (nếu đã cấu hình link Web App)
+  const apiUrl = getGoogleSheetApiUrl();
+  if (apiUrl) {
+    updateCloudSyncBadge('syncing', 'Đang tải điểm mới nhất từ Google Sheets...');
+    try {
+      const cloudRes = await fetchFromGoogleSheet('get');
+      if (cloudRes && cloudRes.ok) {
+        if (cloudRes.empty) {
+          updateCloudSyncBadge('empty', 'Google Sheet đang trống — Cần đẩy dữ liệu ban đầu');
+        } else if (cloudRes.data && Array.isArray(cloudRes.data.classes)) {
+          portalData = ensureStandard15ColFormat(cloudRes.data, true);
+          try {
+            localStorage.removeItem(LOCAL_UNSYNCED_KEY);
+          } catch (_) {}
+          savePortalData(false);
+          updateCloudSyncBadge('connected', 'Đã đồng bộ Google Sheets');
+          return;
+        }
+      } else {
+        updateCloudSyncBadge('error', cloudRes?.error || 'Không đọc được Google Sheets');
+      }
+    } catch (cloudErr) {
+      console.warn('Không thể kết nối Google Sheets, chuyển sang dữ liệu dự phòng:', cloudErr);
+      updateCloudSyncBadge('error', 'Mất kết nối Google Sheets (đang dùng bản dự phòng)');
+    }
+  } else {
+    updateCloudSyncBadge('unconfigured', 'Chưa gắn link Google Sheets');
+  }
+
+  // ƯU TIÊN SỐ 2: Tải file data.json trên máy chủ GitHub/Web (dự phòng khi chưa gắn Google Sheet)
   try {
     const res = await fetch(`./data.json?t=${Date.now()}`, { cache: 'no-store' });
     if (res.ok) {
-      const serverData = ensureStandard15ColFormat(await res.json());
+      const serverData = ensureStandard15ColFormat(await res.json(), true);
       const serverVer = Number(serverData.dataVersion || 0);
       const localVer = Number(localData?.dataVersion || 0);
 
-      // Nếu dữ liệu trên server (data.json) mới hơn hoặc chưa có localData thì ưu tiên dùng serverData
-      if (!localData || serverVer >= localVer) {
+      const keepLocalDraft = Boolean(localData && hasLocalUnsynced && localVer > serverVer);
+      if (!keepLocalDraft) {
         portalData = serverData;
+        try {
+          localStorage.removeItem(LOCAL_UNSYNCED_KEY);
+        } catch (_) {}
         savePortalData(false);
         return;
       }
@@ -5472,6 +5612,7 @@ function savePortalData(bumpVersion = true) {
   try {
     if (bumpVersion && portalData) {
       portalData.dataVersion = Date.now();
+      localStorage.setItem(LOCAL_UNSYNCED_KEY, '1');
     }
     localStorage.setItem(STORAGE_KEY, JSON.stringify(portalData));
   } catch (err) {
@@ -5480,14 +5621,42 @@ function savePortalData(bumpVersion = true) {
 }
 
 /**
- * Tải lại dữ liệu mới nhất từ file data.json trên máy chủ (Dành cho Điện thoại bấm Làm mới)
+ * Tải lại dữ liệu mới nhất từ Google Sheets hoặc data.json (Dành cho Điện thoại bấm Làm mới)
  */
 async function forceReloadServerData() {
+  const apiUrl = getGoogleSheetApiUrl();
+  if (apiUrl) {
+    try {
+      showToast('Đang tải bảng điểm mới nhất từ Google Sheets...', 'info');
+      const cloudRes = await fetchFromGoogleSheet('get');
+      if (cloudRes && cloudRes.ok && !cloudRes.empty && cloudRes.data) {
+        portalData = ensureStandard15ColFormat(cloudRes.data, true);
+        try {
+          localStorage.removeItem(LOCAL_UNSYNCED_KEY);
+        } catch (_) {}
+        savePortalData(false);
+        updateCloudSyncBadge('connected', 'Đã đồng bộ Google Sheets');
+        if (currentUnlockedClassId) {
+          openScoreboardForClass(currentUnlockedClassId);
+        } else {
+          initAuthScreen();
+        }
+        showToast('Đã cập nhật bảng điểm mới nhất từ Google Sheets!', 'success');
+        return;
+      }
+    } catch (e) {
+      console.warn('Lỗi làm mới từ Google Sheets:', e);
+    }
+  }
+
   try {
     const res = await fetch(`./data.json?t=${Date.now()}`, { cache: 'no-store' });
     if (res.ok) {
-      const serverData = ensureStandard15ColFormat(await res.json());
+      const serverData = ensureStandard15ColFormat(await res.json(), true);
       portalData = serverData;
+      try {
+        localStorage.removeItem(LOCAL_UNSYNCED_KEY);
+      } catch (_) {}
       savePortalData(false);
       if (currentUnlockedClassId) {
         openScoreboardForClass(currentUnlockedClassId);
@@ -5506,12 +5675,251 @@ async function forceReloadServerData() {
   showToast('Đã làm mới bảng điểm hiện tại!', 'info');
 }
 
+/* ============================================================================
+ * CÁC HÀM ĐỒNG BỘ 2 CHIỀU VỚI GOOGLE SHEETS (TRONG ADMIN DASHBOARD)
+ * ============================================================================ */
+
+async function saveAndTestGoogleSheetUrl() {
+  const input = document.getElementById('gsheet-url-input');
+  if (!input) return;
+
+  const url = input.value.trim();
+  if (!url) {
+    try {
+      localStorage.removeItem(GSHEET_URL_STORAGE_KEY);
+    } catch (_) {}
+    updateCloudSyncBadge('unconfigured', 'Chưa gắn link Google Sheets');
+    showToast('Đã xóa đường link Google Sheets tạm thời trên trình duyệt này.', 'info');
+    return;
+  }
+
+  if (!url.startsWith('https://script.google.com/')) {
+    showToast('Link không hợp lệ! Link đúng phải bắt đầu bằng https://script.google.com/macros/s/.../exec', 'error');
+    return;
+  }
+
+  try {
+    localStorage.setItem(GSHEET_URL_STORAGE_KEY, url);
+  } catch (_) {}
+
+  updateCloudSyncBadge('syncing', 'Đang kiểm tra kết nối Google Sheets...');
+  try {
+    const pingRes = await fetchFromGoogleSheet('ping');
+    if (pingRes && pingRes.ok) {
+      if (pingRes.initialized) {
+        updateCloudSyncBadge('connected', `Đã kết nối: ${pingRes.spreadsheetName || 'Google Sheets'}`);
+        showToast(`Kết nối thành công tới Google Sheet "${pingRes.spreadsheetName}"!`, 'success');
+      } else {
+        updateCloudSyncBadge('empty', 'Đã kết nối — Hãy bấm "Đồng bộ toàn bộ lên Google Sheets"');
+        showToast('Kết nối Google Sheet thành công! Hãy bấm "Đồng bộ toàn bộ lên Google Sheets" để tạo 7 trang tính lớp.', 'success');
+      }
+    } else {
+      updateCloudSyncBadge('error', pingRes?.error || 'Lỗi phản hồi từ Google Sheets');
+      showToast(pingRes?.error || 'Không thể kết nối Google Sheets!', 'error');
+    }
+  } catch (err) {
+    updateCloudSyncBadge('error', 'Không kết nối được Google Sheets');
+    showToast('Không kết nối được! Hãy kiểm tra lại quyền truy cập Web App là "Bất kỳ ai (Anyone)".', 'error');
+  }
+}
+
+async function pullFromGoogleSheetInAdmin() {
+  if (!getGoogleSheetApiUrl()) {
+    showToast('Thầy chưa gắn đường link Google Apps Script!', 'error');
+    return;
+  }
+  updateCloudSyncBadge('syncing', 'Đang tải dữ liệu từ Google Sheets...');
+  try {
+    const cloudRes = await fetchFromGoogleSheet('get');
+    if (cloudRes && cloudRes.ok) {
+      if (cloudRes.empty) {
+        updateCloudSyncBadge('empty', 'Google Sheet đang trống');
+        showToast('Google Sheet chưa có dữ liệu. Hãy bấm "Đồng bộ toàn bộ lên Google Sheets" trước!', 'info');
+        return;
+      }
+      portalData = ensureStandard15ColFormat(cloudRes.data, true);
+      try {
+        localStorage.removeItem(LOCAL_UNSYNCED_KEY);
+      } catch (_) {}
+      savePortalData(false);
+      updateCloudSyncBadge('connected', 'Đã tải mới nhất từ Google Sheets');
+      initAdminDashboard();
+      showToast('Đã tải toàn bộ dữ liệu mới nhất từ Google Sheets về máy!', 'success');
+    } else {
+      updateCloudSyncBadge('error', cloudRes?.error || 'Lỗi tải Google Sheets');
+      showToast(cloudRes?.error || 'Không đọc được dữ liệu từ Google Sheets!', 'error');
+    }
+  } catch (err) {
+    updateCloudSyncBadge('error', 'Lỗi kết nối Google Sheets');
+    showToast('Lỗi kết nối mạng khi tải từ Google Sheets!', 'error');
+  }
+}
+
+async function pushAllDataToGoogleSheet(silentConfirm = false) {
+  if (!getGoogleSheetApiUrl()) {
+    showToast('Chưa có link Google Apps Script! Hãy dán link Web App (.../exec) vào khung Đồng bộ Google Sheets.', 'error');
+    return false;
+  }
+
+  if (
+    !silentConfirm &&
+    !confirm(
+      `Đẩy toàn bộ ${portalData.classes.length} lớp học hiện tại lên Google Sheets? (Thao tác này sẽ cập nhật trang tính CauHinh và tất cả các trang tính lớp để mọi điện thoại thấy ngay)`
+    )
+  ) {
+    return false;
+  }
+
+  updateCloudSyncBadge('syncing', 'Đang đồng bộ toàn bộ lên Google Sheets...');
+  showToast('Đang đẩy dữ liệu tất cả các lớp lên Google Sheets, vui lòng đợi 2-5 giây...', 'info');
+  try {
+    const res = await postToGoogleSheet({
+      action: 'saveAll',
+      data: portalData
+    });
+    if (res && res.ok) {
+      if (res.dataVersion) portalData.dataVersion = res.dataVersion;
+      try {
+        localStorage.removeItem(LOCAL_UNSYNCED_KEY);
+      } catch (_) {}
+      savePortalData(false);
+      updateCloudSyncBadge('connected', `Đã đồng bộ Google Sheets (${new Date().toLocaleTimeString('vi-VN')})`);
+      showToast(res.message || 'Đã đồng bộ toàn bộ lên Google Sheets thành công! Mọi điện thoại mở web sẽ thấy ngay.', 'success');
+      return true;
+    } else {
+      updateCloudSyncBadge('error', res?.error || 'Lỗi đồng bộ Google Sheets');
+      showToast(res?.error || 'Đồng bộ Google Sheets thất bại!', 'error');
+      return false;
+    }
+  } catch (err) {
+    console.error('Lỗi pushAllDataToGoogleSheet:', err);
+    updateCloudSyncBadge('error', 'Lỗi mạng khi đồng bộ Google Sheets');
+    showToast('Không gửi được dữ liệu lên Google Sheets! Kiểm tra mạng hoặc link Web App.', 'error');
+    return false;
+  }
+}
+
+async function syncClassToGoogleSheet(cls, showSuccessToast = true) {
+  if (!cls || !getGoogleSheetApiUrl()) return false;
+
+  updateCloudSyncBadge('syncing', `Đang đồng bộ lớp ${cls.name} lên Google Sheets...`);
+  try {
+    const res = await postToGoogleSheet({
+      action: 'saveClass',
+      classData: cls,
+      meta: {
+        schoolName: portalData.schoolName,
+        schoolYear: portalData.schoolYear
+      }
+    });
+    if (res && res.ok) {
+      if (res.dataVersion) portalData.dataVersion = res.dataVersion;
+      try {
+        localStorage.removeItem(LOCAL_UNSYNCED_KEY);
+      } catch (_) {}
+      savePortalData(false);
+      updateCloudSyncBadge('connected', `Đã đồng bộ lớp ${cls.name} (${new Date().toLocaleTimeString('vi-VN')})`);
+      if (showSuccessToast) {
+        showToast(`Đã tự động đồng bộ lớp ${cls.name} lên Google Sheets! Điện thoại truy cập thấy ngay.`, 'success');
+      }
+      return true;
+    } else {
+      updateCloudSyncBadge('error', res?.error || 'Lỗi lưu lên Google Sheets');
+      showToast(res?.error || 'Không thể lưu lên Google Sheets!', 'error');
+      return false;
+    }
+  } catch (err) {
+    console.error('Lỗi syncClassToGoogleSheet:', err);
+    updateCloudSyncBadge('error', 'Lỗi đồng bộ Google Sheets');
+    showToast(`Lưu tạm trên máy tính thành công nhưng chưa đẩy được lớp ${cls.name} lên Google Sheets. Hãy bấm "Đồng bộ lớp này ngay" để thử lại.`, 'error');
+    return false;
+  }
+}
+
+async function syncCurrentClassToGoogleSheet() {
+  const cls = portalData.classes.find((c) => c.id === currentAdminEditingClassId);
+  if (!cls) return;
+  if (!getGoogleSheetApiUrl()) {
+    showToast('Chưa gắn link Google Apps Script! Hãy dán link Web App (.../exec) vào khung phía trên.', 'error');
+    return;
+  }
+  await syncClassToGoogleSheet(cls, true);
+}
+
+async function syncClassesMetaToGoogleSheet(successMsg = '') {
+  if (!getGoogleSheetApiUrl()) return false;
+  updateCloudSyncBadge('syncing', 'Đang cập nhật cấu hình lên Google Sheets...');
+  try {
+    const res = await postToGoogleSheet({
+      action: 'saveClassesMeta',
+      data: {
+        schoolName: portalData.schoolName,
+        schoolYear: portalData.schoolYear,
+        classes: portalData.classes.map((c) => ({
+          id: c.id,
+          name: c.name,
+          grade: c.grade,
+          pin: c.pin,
+          published: c.published,
+          teacher: c.teacher,
+          semester: c.semester,
+          updatedAt: c.updatedAt
+        }))
+      }
+    });
+    if (res && res.ok) {
+      if (res.dataVersion) portalData.dataVersion = res.dataVersion;
+      try {
+        localStorage.removeItem(LOCAL_UNSYNCED_KEY);
+      } catch (_) {}
+      savePortalData(false);
+      updateCloudSyncBadge('connected', `Đã đồng bộ Google Sheets (${new Date().toLocaleTimeString('vi-VN')})`);
+      if (successMsg) showToast(successMsg, 'success');
+      return true;
+    } else {
+      updateCloudSyncBadge('error', res?.error || 'Lỗi cập nhật Google Sheets');
+      showToast(res?.error || 'Không cập nhật được lên Google Sheets!', 'error');
+      return false;
+    }
+  } catch (err) {
+    updateCloudSyncBadge('error', 'Lỗi mạng khi đồng bộ');
+    showToast('Chưa đồng bộ được cấu hình lên Google Sheets. Hãy bấm "Đồng bộ toàn bộ lên Google Sheets" để thử lại.', 'error');
+    return false;
+  }
+}
+
+async function deleteClassFromGoogleSheet(classId) {
+  if (!getGoogleSheetApiUrl()) return false;
+  updateCloudSyncBadge('syncing', `Đang xóa lớp ${classId} trên Google Sheets...`);
+  try {
+    const res = await postToGoogleSheet({
+      action: 'deleteClass',
+      classId
+    });
+    if (res && res.ok) {
+      if (res.dataVersion) portalData.dataVersion = res.dataVersion;
+      try {
+        localStorage.removeItem(LOCAL_UNSYNCED_KEY);
+      } catch (_) {}
+      savePortalData(false);
+      updateCloudSyncBadge('connected', `Đã đồng bộ Google Sheets (${new Date().toLocaleTimeString('vi-VN')})`);
+      return true;
+    }
+  } catch (err) {
+    updateCloudSyncBadge('error', 'Lỗi xóa lớp trên Google Sheets');
+  }
+  return false;
+}
+
 /**
  * Xuất / Lưu trực tiếp file data.json để đồng bộ bảng điểm vừa Import trên máy tính sang Điện thoại
  */
 async function saveDataJsonForMobileSync() {
   if (!portalData) return;
   portalData.dataVersion = Date.now();
+  try {
+    localStorage.removeItem(LOCAL_UNSYNCED_KEY);
+  } catch (_) {}
   savePortalData(false);
 
   const jsonString = JSON.stringify(portalData, null, 2);
@@ -6269,13 +6677,44 @@ function openAdminPortal() {
   }
 }
 
-function handleAdminLogin(event) {
+async function handleAdminLogin(event) {
   event.preventDefault();
   const entered = document.getElementById('admin-password-input').value.trim();
   const errEl = document.getElementById('admin-login-error');
 
-  if (entered === portalData.adminPassword) {
+  const apiUrl = getGoogleSheetApiUrl();
+  if (apiUrl) {
+    try {
+      const verifyRes = await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'verifyAdmin', adminPassword: entered }),
+        redirect: 'follow'
+      });
+      if (verifyRes.ok) {
+        const result = await verifyRes.json();
+        if (result && result.ok) {
+          isAdminAuthenticated = true;
+          currentAdminPassword = entered;
+          errEl.classList.add('hidden');
+          initAdminDashboard();
+          switchView('admin-dashboard');
+          showToast('Đăng nhập Cổng Giáo Viên (Google Sheets) thành công!', 'success');
+          return;
+        } else {
+          errEl.classList.remove('hidden');
+          return;
+        }
+      }
+    } catch (err) {
+      console.warn('Không xác thực online được, dùng xác thực cục bộ:', err);
+    }
+  }
+
+  const localPassword = portalData?.adminPassword || 'admin123';
+  if (entered === localPassword) {
     isAdminAuthenticated = true;
+    currentAdminPassword = entered;
     errEl.classList.add('hidden');
     initAdminDashboard();
     switchView('admin-dashboard');
@@ -6287,6 +6726,7 @@ function handleAdminLogin(event) {
 
 function handleAdminLogout() {
   isAdminAuthenticated = false;
+  currentAdminPassword = '';
   switchView('auth');
   showToast('Đã đăng xuất khỏi Cổng Giáo Viên.', 'info');
 }
@@ -6295,6 +6735,18 @@ function initAdminDashboard() {
   if (!portalData.classes.some((c) => c.id === currentAdminEditingClassId)) {
     currentAdminEditingClassId = portalData.classes[0]?.id || '10A1';
   }
+  const urlInput = document.getElementById('gsheet-url-input');
+  if (urlInput) {
+    urlInput.value = getGoogleSheetApiUrl();
+  }
+  updateCloudSyncBadge(
+    cloudSyncStatus === 'idle'
+      ? getGoogleSheetApiUrl()
+        ? 'connected'
+        : 'unconfigured'
+      : cloudSyncStatus,
+    cloudSyncMessage || (getGoogleSheetApiUrl() ? 'Đã kết nối Google Sheets' : 'Chưa gắn link Google Sheets')
+  );
   renderAdminClassCards();
   populateAdminClassSelector();
   renderAdminScoreEditor();
@@ -6419,6 +6871,7 @@ function toggleClassPublishStatus(classId, isPublished) {
       : `Đã TẠM KHÓA công bố điểm lớp ${cls.name}.`,
     isPublished ? 'success' : 'info'
   );
+  syncClassesMetaToGoogleSheet();
 }
 
 function saveClassPin(classId) {
@@ -6438,6 +6891,7 @@ function saveClassPin(classId) {
   savePortalData();
   renderAdminClassCards();
   showToast(`Đã cập nhật Mã PIN lớp ${cls.name} thành: ${newPin}`, 'success');
+  syncClassesMetaToGoogleSheet();
 }
 
 function populateAdminClassSelector() {
@@ -6600,6 +7054,13 @@ function updateStudentField(studentIndex, field, rawValue) {
   renderAdminScoreEditor();
   renderAdminClassCards();
   showToast(`Đã lưu thay đổi điểm lớp ${cls.name}`, 'success');
+
+  if (getGoogleSheetApiUrl()) {
+    clearTimeout(pendingCellSyncTimer);
+    pendingCellSyncTimer = setTimeout(() => {
+      syncClassToGoogleSheet(cls, false);
+    }, 900);
+  }
 }
 
 function saveClassMetadataFromAdmin() {
@@ -6613,6 +7074,7 @@ function saveClassMetadataFromAdmin() {
   savePortalData();
   renderAdminClassCards();
   showToast(`Đã cập nhật thông tin lớp ${cls.name} (${cls.semester})`, 'success');
+  syncClassesMetaToGoogleSheet();
 }
 
 function applySemesterToAllClasses() {
@@ -6625,6 +7087,7 @@ function applySemesterToAllClasses() {
   savePortalData();
   renderAdminClassCards();
   showToast(`Đã áp dụng đợt "${selectedSemester}" cho toàn bộ các lớp!`, 'success');
+  syncClassesMetaToGoogleSheet();
 }
 
 function addStudentRowInAdmin() {
@@ -6656,6 +7119,7 @@ function addStudentRowInAdmin() {
   renderAdminClassCards();
   populateAdminClassSelector();
   showToast(`Đã thêm dòng học sinh mới vào lớp ${cls.name}`, 'success');
+  syncClassToGoogleSheet(cls, false);
 }
 
 function removeStudentRowInAdmin(studentIndex) {
@@ -6677,6 +7141,7 @@ function removeStudentRowInAdmin(studentIndex) {
   renderAdminClassCards();
   populateAdminClassSelector();
   showToast(`Đã xóa học sinh khỏi lớp ${cls.name}`, 'info');
+  syncClassToGoogleSheet(cls, false);
 }
 
 function autoCalculateSemesterAverageForClass() {
@@ -6712,6 +7177,7 @@ function autoCalculateSemesterAverageForClass() {
   renderAdminScoreEditor();
   renderAdminClassCards();
   showToast(`Đã tự động tính Điểm TB học kỳ cho ${countUpdated} học sinh lớp ${cls.name}!`, 'success');
+  syncClassToGoogleSheet(cls, true);
 }
 
 function previewClassAsStudent() {
@@ -6807,10 +7273,15 @@ function handleExcelFileUpload(event) {
       renderAdminScoreEditor();
       renderAdminClassCards();
       populateAdminClassSelector();
-      showToast(
-        `Đã nhập ${importedStudents.length} học sinh vào lớp ${cls.name}! Nhấn "Lưu đồng bộ Điện thoại (data.json)" để cập nhật sang Điện thoại.`,
-        'success'
-      );
+      if (getGoogleSheetApiUrl()) {
+        showToast(`Đã nhập ${importedStudents.length} học sinh vào lớp ${cls.name}. Đang tự động đồng bộ lên Google Sheets...`, 'info');
+        syncClassToGoogleSheet(cls, true);
+      } else {
+        showToast(
+          `Đã nhập ${importedStudents.length} học sinh vào lớp ${cls.name}! Hãy gắn link Google Sheets để tự động đồng bộ sang Điện thoại.`,
+          'success'
+        );
+      }
     } catch (err) {
       console.error('Lỗi đọc file Excel:', err);
       showToast('Không thể đọc file Excel. Vui lòng kiểm tra định dạng .xlsx hoặc .csv!', 'error');
@@ -6870,6 +7341,7 @@ function handleCreateNewClass(event) {
   closeAddClassModal();
   initAdminDashboard();
   showToast(`Đã tạo lớp ${rawName} (Mã PIN: ${pin}). Hãy chọn Import Excel để tải danh sách học sinh riêng của lớp!`, 'success');
+  syncClassToGoogleSheet(newClassObj, false);
 }
 
 function deleteClassInAdmin(classId) {
@@ -6890,6 +7362,7 @@ function deleteClassInAdmin(classId) {
   savePortalData();
   initAdminDashboard();
   showToast(`Đã xóa lớp ${classId}.`, 'info');
+  deleteClassFromGoogleSheet(classId);
 }
 
 function resetToDefaultData() {
@@ -6907,6 +7380,9 @@ function resetToDefaultData() {
   savePortalData(false);
   initAdminDashboard();
   showToast('Đã khôi phục danh sách học sinh và bảng điểm riêng cho từng lớp!', 'success');
+  if (getGoogleSheetApiUrl()) {
+    pushAllDataToGoogleSheet(true);
+  }
 }
 
 /**

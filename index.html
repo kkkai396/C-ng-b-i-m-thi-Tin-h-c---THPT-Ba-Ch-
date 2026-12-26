@@ -675,11 +675,16 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
-          <button type="button" onclick="saveDataJsonForMobileSync()"
-            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-blue-700 to-sky-600 hover:from-blue-800 hover:to-sky-700 shadow-md shadow-blue-600/20 transition-all"
-            title="Lưu toàn bộ bảng điểm vừa Import ra file data.json để Điện thoại truy cập thấy ngay">
-            <i data-lucide="smartphone" class="w-4 h-4"></i>
-            <span>Lưu đồng bộ Điện thoại (data.json)</span>
+          <span id="admin-cloud-badge"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200">
+            <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+            <span>Đang kiểm tra Google Sheets...</span>
+          </span>
+          <button type="button" onclick="pushAllDataToGoogleSheet()"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 shadow-md shadow-emerald-600/20 transition-all"
+            title="Đẩy toàn bộ dữ liệu tất cả các lớp lên Google Sheets ngay lập tức">
+            <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+            <span>Đồng bộ toàn bộ lên Google Sheets</span>
           </button>
           <button type="button" onclick="openAddClassModal()"
             class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 transition-all">
@@ -688,15 +693,61 @@
           </button>
           <button type="button" onclick="resetToDefaultData()"
             class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition-all"
-            title="Khôi phục lại toàn bộ dữ liệu mẫu ban đầu">
+            title="Khôi phục lại toàn bộ dữ liệu gốc của 7 lớp">
             <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-            <span>Khôi phục mẫu</span>
+            <span>Khôi phục gốc</span>
           </button>
           <button type="button" onclick="handleAdminLogout()"
             class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-all">
             <i data-lucide="log-out" class="w-4 h-4"></i>
             <span>Đăng xuất</span>
           </button>
+        </div>
+      </div>
+
+      <!-- KHU VỰC 0: ĐỒNG BỘ ĐÁM MÂY TỰ ĐỘNG QUA GOOGLE SHEETS -->
+      <div class="glass-card rounded-3xl p-5 sm:p-6 border border-emerald-200/80 bg-gradient-to-br from-white via-emerald-50/30 to-sky-50/40">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+              <i data-lucide="cloud" class="w-5 h-5 text-emerald-600"></i>
+              <span>Đồng Bộ Đám Mây Tự Động (Google Sheets)</span>
+            </h3>
+            <p id="gsheet-status-desc" class="text-xs text-slate-600">
+              Khi đã gắn link Google Apps Script, mọi thao tác <strong>Import Excel / Sửa điểm / Đổi PIN</strong> sẽ tự động lưu lên Google Sheets để mọi điện thoại cập nhật ngay sau 1 giây — không cần tải lên GitHub nữa.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" onclick="pullFromGoogleSheetInAdmin()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-emerald-800 bg-emerald-100/90 hover:bg-emerald-200/80 border border-emerald-200 transition-all"
+              title="Tải dữ liệu mới nhất nếu thầy vừa sửa điểm trực tiếp trên file Google Sheet">
+              <i data-lucide="cloud-download" class="w-4 h-4"></i>
+              <span>Tải lại từ Google Sheet</span>
+            </button>
+            <button type="button" onclick="saveDataJsonForMobileSync()"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-white hover:bg-slate-100 border border-slate-200 transition-all"
+              title="Tải file data.json dự phòng về máy tính">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Sao lưu data.json</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-3.5 pt-3.5 border-t border-slate-200/70 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <div class="flex-1">
+            <label for="gsheet-url-input" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">
+              Đường link Web App Google Apps Script (.../exec)
+            </label>
+            <input type="text" id="gsheet-url-input"
+              placeholder="https://script.google.com/macros/s/.../exec"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-mono-tech text-slate-800 focus:border-emerald-600 focus:outline-none" />
+          </div>
+          <div class="flex items-end gap-2 pt-0 sm:pt-4">
+            <button type="button" onclick="saveAndTestGoogleSheetUrl()"
+              class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-blue-700 text-white text-xs font-bold transition-colors whitespace-nowrap">
+              Lưu & Kiểm tra kết nối
+            </button>
+          </div>
         </div>
       </div>
 
@@ -783,23 +834,20 @@
           </div>
         </div>
 
-        <!-- Hộp hướng dẫn đồng bộ bảng điểm vừa Import sang Điện thoại -->
-        <div
-          class="rounded-2xl bg-blue-50/90 border border-blue-200 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-blue-900">
+        <!-- Hộp thông báo chế độ tự động đồng bộ lên Google Sheets -->
+        <div id="editor-cloud-notice"
+          class="rounded-2xl bg-emerald-50/90 border border-emerald-200 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-emerald-950">
           <div class="flex items-start sm:items-center gap-2.5">
-            <i data-lucide="smartphone" class="w-5 h-5 text-blue-600 shrink-0 mt-0.5 sm:mt-0"></i>
+            <i data-lucide="cloud-lightning" class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5 sm:mt-0"></i>
             <div>
-              <strong>Đồng bộ bảng điểm vừa Import sang Điện thoại:</strong>
-              <span>Khi bạn Import Excel trên máy tính, dữ liệu mới nằm trên trình duyệt máy tính. Hãy nhấn nút
-                <strong>"Lưu đồng bộ Điện thoại (data.json)"</strong> để lưu vào file <code
-                  class="font-mono-tech bg-white px-1.5 py-0.5 rounded border border-blue-200">data.json</code> trong
-                thư mục dự án (hoặc đẩy lên GitHub/Host) giúp mọi điện thoại hiển thị đúng bảng điểm!</span>
+              <strong>Tự động đồng bộ sang Điện thoại qua Google Sheets:</strong>
+              <span>Mỗi khi thầy bấm <strong>Import Excel</strong> hoặc sửa trực tiếp từng con điểm bên dưới, hệ thống sẽ tự động cập nhật ngay lên trang tính của lớp này trên Google Sheets để mọi điện thoại tra cứu thấy lập tức.</span>
             </div>
           </div>
-          <button type="button" onclick="saveDataJsonForMobileSync()"
-            class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold shadow-sm transition-all">
-            <i data-lucide="save" class="w-4 h-4"></i>
-            <span>Lưu file data.json ngay</span>
+          <button type="button" onclick="syncCurrentClassToGoogleSheet()"
+            class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold shadow-sm transition-all">
+            <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+            <span>Đồng bộ lớp này ngay</span>
           </button>
         </div>
 
@@ -982,7 +1030,7 @@
   </footer>
 
   <!-- Main Application Script -->
-  <script src="app.js?v=20261112_v4"></script>
+  <script src="app.js?v=20261226_gsheet_v7"></script>
 </body>
 
 </html>
